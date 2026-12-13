@@ -1,0 +1,20 @@
+import {drawLake} from './water.js';
+import {SPECIES,drawFish} from './species.js';
+import {text,panel,drawLedger,drawSummary} from './log.js';
+import {reelTarget} from './reeling.js';
+export function drawGame(c,s){c.clearRect(0,0,1280,800);drawLake(c,s.clock);drawLedger(c,s);
+ panel(c,27,24,244,64,'#173f40e8');text(c,'STILLWATER',46,52,23,'#f3e8c9','Georgia');text(c,'A POCKET FISHING JOURNAL',47,72,9,'#a9c5ad');
+ panel(c,664,24,269,64,'#173f40e8');text(c,`DAY 01   •   ${Math.floor(s.time/60)}:${String(Math.floor(s.time%60)).padStart(2,'0')} remaining`,684,51,16);text(c,'P  pause     E  sell & finish',684,73,12,'#a9c5ad');
+ if(s.screen==='title'){c.fillStyle='#123f4160';c.fillRect(0,100,960,700);text(c,'LEAVE THE NOISE BEHIND.',66,209,13,'#e8d9ab');text(c,'Just one',61,294,79,'#fff0ca','Georgia');text(c,'more cast.',61,375,79,'#fff0ca','Georgia');text(c,'Three minutes. Four species. A lake full of stories.',67,424,19,'#dae2c3');panel(c,66,464,305,65,'#eac67b');text(c,'Begin your day   →',93,505,25,'#254c44','Georgia');text(c,'Click anywhere or press Space',69,554,13,'#e6e5c6');['01  HOLD to charge • RELEASE to cast','02  Watch for a bite, then press to hook','03  HOLD / RELEASE to follow the reel zone'].forEach((v,i)=>text(c,v,67,605+i*30,15,'#d1dfc7'));drawFish(c,744,532,65,3,-.25);text(c,'THE GOLDEN ONE',678,612,10,'#e4d7aa');return;}
+ if(s.screen==='end'){c.fillStyle='#102f3899';c.fillRect(0,0,1280,800);drawSummary(c,s);return;}
+ const active=['flight','waiting','bite','reeling'].includes(s.phase);let bx=s.bobber.x,by=s.bobber.y;
+ // Rod and line are attached to the float, and to the hooked fish when reeling.
+ c.strokeStyle='#c49b63';c.lineWidth=7;c.beginPath();c.moveTo(490,711);c.quadraticCurveTo(552,551,573,477);c.stroke();c.strokeStyle='#eee8bf';c.lineWidth=1.4;c.beginPath();c.moveTo(573,477);c.quadraticCurveTo(595,360,active?bx:600,active?by:517);c.stroke();
+ if(active){c.strokeStyle='#c4e4cf66';c.lineWidth=1;for(let r=0;r<3;r++){c.beginPath();c.ellipse(bx,by+4,15+r*13+Math.sin(s.clock*3)*3,4+r*3,0,0,7);c.stroke();}c.fillStyle='#f2e7c7';c.fillRect(bx-3,by-12,6,16);c.fillStyle='#e57955';c.fillRect(bx-3,by-12,6,8);}
+ if(s.phase==='bite'){panel(c,bx-22,by-82,44,48,'#edc16e');text(c,'!',bx-7,by-47,34,'#294b42','Georgia');}
+ if(s.phase==='reeling'){const fx=bx+30,fy=by+78;c.setLineDash([4,3]);c.strokeStyle='#f1e4b6';c.beginPath();c.moveTo(bx,by);c.lineTo(fx+37,fy);c.stroke();c.setLineDash([]);drawFish(c,fx,fy,38,s.fish,-.25);panel(c,274,109,405,110,'#133f42ef');text(c,`HOOKED • ${SPECIES[s.fish].name}`,293,136,17,'#f4deaa','Georgia');c.fillStyle='#325856';c.fillRect(297,151,356,15);c.fillStyle='#8abc96';c.fillRect(297+(reelTarget(s)-.18)*356,151,.36*356,15);c.fillStyle='#fff0c9';c.fillRect(297+s.tension*356-3,146,6,25);c.fillStyle='#325856';c.fillRect(297,185,356,6);c.fillStyle='#e5bd71';c.fillRect(297,185,356*Math.max(0,s.progress),6);text(c,`LANDING ${Math.round(s.progress*100)}%   •   hold to pull / release to ease`,297,208,11,'#bdd1b7');}
+ if(s.phase==='charging'){panel(c,260,554,445,65,'#133f42ef');for(let i=0;i<3;i++){c.fillStyle=['#9fb675','#6bb7ac','#7098b0'][i];c.fillRect(282+i*132,578,129,13);}c.fillStyle='#fff3c9';c.fillRect(282+s.power*396,571,4,27);text(c,'REEDS                    OPEN WATER                   DEEP',282,570,10);}
+ panel(c,27,232,362,34,'#143f40bf');text(c,`WATER ${s.zone+1}  /  ${SPECIES[s.zone].zone}   •   ${[1.2,3.4,6.8][s.zone]}m`,44,254,12,'#e0e3c3');
+ panel(c,25,742,910,40,'#11383ee8');text(c,s.message,43,768,15,'#f0e3be');
+ if(s.phase==='caught'){panel(c,286,268,411,164,'#f1e8cd');drawFish(c,348,330,31,s.lastCatch.species);text(c,'IN THE CREEL!',410,307,12,'#819169');text(c,SPECIES[s.lastCatch.species].name,410,342,26,'#2b5649','Georgia');text(c,`${s.lastCatch.weight.toFixed(2)} kg  •  +$${s.lastCatch.value}`,410,375,21,'#4d715a');text(c,'Click to cast again',410,405,12,'#75846b');}
+ if(s.paused){c.fillStyle='#12353bc9';c.fillRect(0,0,1280,800);text(c,'A moment of stillness.',353,380,46,'#f2e6c7','Georgia');text(c,'Press P to return to the lake',478,425,18);}}

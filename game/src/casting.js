@@ -1,0 +1,4 @@
+export function getCastZone(power){return power<0.35?0:power<0.72?1:2;}
+export function beginCast(s){s.phase='charging';s.power=0;s.message='Release to cast • distance chooses your habitat';}
+export function releaseCast(s){s.zone=getCastZone(s.power);s.bobber={x:Math.max(230,Math.min(870,s.aim)),y:570-s.power*280};s.phase='flight';s.phaseTime=0;s.message='A quiet moment. Watch the float…';}
+export function updateCasting(s,dt){if(s.phase==='charging')s.power=(s.power+dt*.65)%1;if(s.phase==='flight'&&s.phaseTime>.65){s.phase='waiting';s.phaseTime=0;s.wait=1.8+s.random()*2.7;}if(s.phase==='waiting'&&s.phaseTime>s.wait){s.phase='bite';s.phaseTime=0;s.message='BITE! Press Space or click to set the hook!';}if(s.phase==='bite'&&s.phaseTime>2){s.phase='idle';s.message='A missed nibble. Cast again.';}}
